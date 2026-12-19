@@ -11,6 +11,7 @@ function shiftDays(offset) {
   return `${year}-${month}-${day}`
 }
 
+export const MAX_STUDENTS = 50
 export const CLASSES = ['Std 8-A', 'Std 8-B', 'Std 9-A', 'Std 10-A']
 export const SUBJECTS = ['Mathematics', 'Science', 'English', 'Gujarati', 'Social Studies']
 

@@ -22,6 +22,7 @@ import {
   Cell,
 } from 'recharts'
 import { useSchool } from '../context/SchoolContext'
+import { MAX_STUDENTS } from '../data/seedData'
 import { StatCard } from '../components/ui/StatCard'
 import { Badge, statusVariant } from '../components/ui/Badge'
 import { formatCurrency, formatDate, getTodayISO } from '../utils/helpers'
@@ -116,8 +117,8 @@ export function Dashboard({ onNavigate }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard
           label="Total Students"
-          value={totalStudents}
-          subtext={`Across ${Object.keys(classCounts).length} active classes`}
+          value={`${totalStudents} / ${MAX_STUDENTS}`}
+          subtext={`${Math.max(0, MAX_STUDENTS - totalStudents)} seats left • ${Object.keys(classCounts).length} classes`}
           icon={Users}
           accent="indigo"
           onClick={role !== 'Parent' ? () => onNavigate('students') : undefined}

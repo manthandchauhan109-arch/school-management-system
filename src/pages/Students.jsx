@@ -11,7 +11,7 @@ import {
   Bus,
 } from 'lucide-react'
 import { useSchool } from '../context/SchoolContext'
-import { CLASSES } from '../data/seedData'
+import { CLASSES, MAX_STUDENTS } from '../data/seedData'
 import { Badge, statusVariant } from '../components/ui/Badge'
 import { Modal } from '../components/ui/Modal'
 import { exportToCSV, formatDate, getInitials, getTodayISO } from '../utils/helpers'
@@ -55,7 +55,11 @@ export function Students() {
     })
   }, [data.students, search, classFilter])
 
+  const isAtLimit = data.students.length >= MAX_STUDENTS
+  const seatsLeft = Math.max(0, MAX_STUDENTS - data.students.length)
+
   function openAdd() {
+    if (isAtLimit) return
     setEditing(null)
     setForm({ ...EMPTY_STUDENT, rollNo: data.students.length + 1 })
     setModalOpen(true)
@@ -73,10 +77,11 @@ export function Students() {
     const payload = { ...form, rollNo: Number(form.rollNo) || 1 }
     if (editing) {
       updateStudent(editing.id, payload)
+      setModalOpen(false)
     } else {
-      addStudent(payload)
+      const added = addStudent(payload)
+      if (added) setModalOpen(false)
     }
-    setModalOpen(false)
   }
 
   function handleExport() {
@@ -133,9 +138,15 @@ export function Students() {
           {role === 'Admin' && (
             <button
               onClick={openAdd}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 shadow-xs cursor-pointer"
+              disabled={isAtLimit}
+              title={isAtLimit ? `Maximum capacity of ${MAX_STUDENTS} students reached` : `Add new student (${seatsLeft} seats left)`}
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold shadow-xs transition-colors ${
+                isAtLimit
+                  ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                  : 'bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer'
+              }`}
             >
-              <Plus className="w-4 h-4" /> Add Student
+              <Plus className="w-4 h-4" /> {isAtLimit ? `Limit Full (${MAX_STUDENTS}/${MAX_STUDENTS})` : 'Add Student'}
             </button>
           )}
         </div>
@@ -143,10 +154,22 @@ export function Students() {
 
       {/* Table Card */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <div className="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-semibold text-slate-800">
-            Student Directory <span className="text-slate-400 font-normal">({filtered.length} records)</span>
+            Student Directory{' '}
+            <span className="text-slate-400 font-normal">({filtered.length} shown)</span>
           </p>
+          <div className="flex items-center gap-2.5">
+            <div className="w-24 h-2 bg-slate-100 rounded-full overflow-hidden hidden sm:block">
+              <div
+                className={`h-full rounded-full transition-all ${isAtLimit ? 'bg-rose-500' : seatsLeft <= 10 ? 'bg-amber-500' : 'bg-indigo-600'}`}
+                style={{ width: `${Math.min(100, (data.students.length / MAX_STUDENTS) * 100)}%` }}
+              />
+            </div>
+            <Badge variant={isAtLimit ? 'rose' : seatsLeft <= 10 ? 'amber' : 'indigo'}>
+              {data.students.length} / {MAX_STUDENTS} Max Students
+            </Badge>
+          </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">

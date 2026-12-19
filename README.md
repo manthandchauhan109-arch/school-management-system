@@ -7,7 +7,7 @@ A modern, responsive School Management System built with **React**, **Vite**, **
 
 ## Modules Included
 - **Dashboard** — KPI summary cards, Attendance Trend bar chart, Fee Summary donut chart, Class Enrollment, Notices & Upcoming Events
-- **Students** — Add/Edit/Delete student directory, search & class filter, CSV export, print-ready Student ID Card
+- **Students** — Add/Edit/Delete student directory (capped at max **50 students**), search & class filter, CSV export, print-ready Student ID Card
 - **Teachers & Staff** — Faculty profiles, payroll summary, attendance status toggle
 - **Attendance** — Daily class-wise roll call (`Present`, `Absent`, `Late`, `Leave`), Mark All Present, cumulative attendance %
 - **Timetable & Homework** — Mon–Sat weekly schedule per class and homework assignment tracker

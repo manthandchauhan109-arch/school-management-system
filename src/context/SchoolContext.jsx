@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { seedData } from '../data/seedData'
+import { MAX_STUDENTS, seedData } from '../data/seedData'
 import { generateId, getTodayISO } from '../utils/helpers'
 
 const STORAGE_KEY = 'vidyasetu_sms_v1'
@@ -10,7 +10,11 @@ function loadInitialState() {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return seedData
     const parsed = JSON.parse(raw)
-    return { ...seedData, ...parsed }
+    const merged = { ...seedData, ...parsed }
+    if (Array.isArray(merged.students) && merged.students.length > MAX_STUDENTS) {
+      merged.students = merged.students.slice(0, MAX_STUDENTS)
+    }
+    return merged
   } catch {
     return seedData
   }
@@ -37,12 +41,19 @@ export function SchoolProvider({ children }) {
 
   // Students CRUD
   function addStudent(student) {
+    if (data.students.length >= MAX_STUDENTS) {
+      showToast(`Maximum limit of ${MAX_STUDENTS} students reached!`, 'warning')
+      return null
+    }
     const id = generateId('stu')
     const count = data.students.length + 1
     const admissionNo = student.admissionNo || `SVM-2026-${String(count).padStart(3, '0')}`
     const newStu = { ...student, id, admissionNo, status: student.status || 'Active' }
-    setData((prev) => ({ ...prev, students: [newStu, ...prev.students] }))
-    showToast(`Added student ${newStu.name}`)
+    setData((prev) => {
+      if (prev.students.length >= MAX_STUDENTS) return prev
+      return { ...prev, students: [newStu, ...prev.students] }
+    })
+    showToast(`Added student ${newStu.name} (${count}/${MAX_STUDENTS})`)
     return newStu
   }
 
@@ -262,7 +273,14 @@ export function SchoolProvider({ children }) {
   }
 
   function importBackup(jsonData) {
-    setData({ ...seedData, ...jsonData })
+    const merged = { ...seedData, ...jsonData }
+    if (Array.isArray(merged.students) && merged.students.length > MAX_STUDENTS) {
+      merged.students = merged.students.slice(0, MAX_STUDENTS)
+      setData(merged)
+      showToast(`Backup restored (capped at max ${MAX_STUDENTS} students)`, 'warning')
+      return
+    }
+    setData(merged)
     showToast('Backup restored successfully')
   }
 
